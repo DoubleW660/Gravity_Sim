@@ -4,25 +4,14 @@ async function draw_with_shared_buffer() {
     
     // Create the array IN PYTHON, then get a reference to it
     const pointsBuffer = await pyodide.runPythonAsync(`
-        import numpy as np
+        import sim
         
-        # Create array in Python
-        arr = np.zeros((20000, 2), dtype=np.float32)
-        
-        # Fill with random points
-        arr[:, 0] = np.random.rand(20000) * 800
-        arr[:, 1] = np.random.rand(20000) * 800
-        
-        print(f"Python - First 5 points:")
-        for i in range(5):
-            print(f"  Point {i}: ({arr[i, 0]:.2f}, {arr[i, 1]:.2f})")
-        
-        # Return the flattened array to JavaScript
-        arr.flatten()
+        sim.main():
     `);
     
-    // Convert Python array to JavaScript typed array
-    const jsBuffer = pointsBuffer.toJs();
+    // Using PyProxy JS will Reference the Array
+    let positionsProxy = pyodide.globals.get("positions_and_stats");
+    let positionsView  = new Float32Array(positionsProxy.getBuffer("u8").buffer);
     
        
     const canvas = document.createElement("canvas");
