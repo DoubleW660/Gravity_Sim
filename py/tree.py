@@ -127,6 +127,35 @@ class QuadNode:
         For a leaf: COM is just the body's position
         For internal: COM is mass-weighted average of children
         """
+        # Exit Condition
+        if self.is_empty:
+            self.total_mass = 0.0
+            return
+        
+        # Exit Condition
+        if self.is_leaf:
+            self.com_x = self.body.x
+            self.com_y = self.body.y
+            self.total_mass = self.body.mass
+            return
+        
+        # Calculate the total weighted position by mass recursively
+        self.total_mass = 0.0
+        com_x_weighted = 0.0
+        com_y_weighted = 0.0
+        
+        for child in self.children:
+            if child is not None and not child.is_empty:
+                child.update_center_of_mass()
+                
+                self.total_mass += child.total_mass
+                com_x_weighted += child.total_mass * child.com_x
+                com_y_weighted += child.total_mass * child.com_y
+                
+        if self.total_mass > 0:
+            self.com_x = com_x_weighted / self.total_mass
+            self.com_y = com_y_weighted / self.total_mass
+                
         # TODO: Implement this
         # Hint: For internal nodes, recursively sum children's masses and COMs
         pass
